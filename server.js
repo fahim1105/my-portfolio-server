@@ -22,7 +22,7 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 // Middleware
-app.use(cors({ origin: ['http://localhost:5173', 'http://localhost:3000', 'https://asif-al-fattha-fahim.pages.dev'] }));
+app.use(cors({ origin: ['http://localhost:5173', 'http://localhost:3000', 'https://asif-al-fattha-fahim.pages.dev', 'https://asifalfatthafahim.cyou'] }));
 app.use(express.json());
 
 // Routes
