@@ -16,6 +16,13 @@ const profileSchema = new mongoose.Schema(
         // CV / Resume URL
         cvUrl: { type: String, default: '' },
 
+        // Hero Section
+        heroImage: { type: String, default: '' },
+        typewriterWords: [{ type: String }],
+        email: { type: String, default: '' },
+        availableForWork: { type: Boolean, default: true },
+        availabilityText: { type: String, default: 'Available for Hire' },
+
         // Skills — array of categories
         skillCategories: [
             {
