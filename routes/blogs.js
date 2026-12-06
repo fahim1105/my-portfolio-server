@@ -35,7 +35,7 @@ const calculateReadTime = (content = '') => {
 // GET all published blogs (public)
 router.get('/', async (req, res) => {
     try {
-        const blogs = await Blog.find({ published: true }).sort({ createdAt: -1 });
+        const blogs = await Blog.find({ published: true }).sort({ order: 1, createdAt: -1 });
         res.json(blogs);
     } catch (err) {
         res.status(500).json({ message: err.message });
@@ -45,7 +45,7 @@ router.get('/', async (req, res) => {
 // GET all blogs including drafts (protected - admin)
 router.get('/admin/all', verifyToken, async (req, res) => {
     try {
-        const blogs = await Blog.find().sort({ createdAt: -1 });
+        const blogs = await Blog.find().sort({ order: 1, createdAt: -1 });
         res.json(blogs);
     } catch (err) {
         res.status(500).json({ message: err.message });
@@ -72,12 +72,31 @@ router.get('/:id', async (req, res) => {
     }
 });
 
+// PATCH bulk reorder (protected) — body: [{ _id, order }, ...]
+router.patch('/reorder', verifyToken, async (req, res) => {
+    try {
+        const updates = req.body;
+        await Promise.all(
+            updates.map(({ _id, order }) =>
+                Blog.findByIdAndUpdate(_id, { order })
+            )
+        );
+        res.json({ message: 'Reordered successfully' });
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+});
+
 // POST create blog (protected)
 router.post('/', verifyToken, async (req, res) => {
     try {
         const slug = await generateUniqueSlug(req.body.slug || req.body.title);
         const readTime = req.body.readTime?.trim() || calculateReadTime(req.body.content);
-        const blog = new Blog({ ...req.body, slug, readTime });
+        const payload = { ...req.body, slug, readTime };
+        if (req.body.publishedAt) {
+            payload.publishedAt = new Date(req.body.publishedAt);
+        }
+        const blog = new Blog(payload);
         const saved = await blog.save();
         res.status(201).json(saved);
     } catch (err) {
@@ -94,6 +113,11 @@ router.put('/:id', verifyToken, async (req, res) => {
         }
         if (req.body.content && !req.body.readTime?.trim()) {
             updateData.readTime = calculateReadTime(req.body.content);
+        }
+        if (req.body.publishedAt) {
+            updateData.publishedAt = new Date(req.body.publishedAt);
+        } else {
+            delete updateData.publishedAt;
         }
         const updated = await Blog.findByIdAndUpdate(req.params.id, updateData, {
             new: true,

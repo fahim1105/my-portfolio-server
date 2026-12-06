@@ -11,7 +11,9 @@ const blogSchema = new mongoose.Schema(
         tags: [String],
         readTime: { type: String, default: '3 min read' },
         published: { type: Boolean, default: true },
+        publishedAt: { type: Date, default: Date.now },
         views: { type: Number, default: 0 },
+        order: { type: Number, default: 0 },
     },
     { timestamps: true }
 );
