@@ -14,6 +14,7 @@ import profileRoutes from './routes/profile.js';
 import messageRoutes from './routes/messages.js';
 import seoRoutes from './routes/seo.js';
 import analyticsRoutes from './routes/analytics.js';
+import blogRoutes from './routes/blogs.js';
 import Admin from './models/Admin.js';
 
 dotenv.config();
@@ -36,6 +37,7 @@ app.use('/api/profile', profileRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/seo', seoRoutes);
 app.use('/api/analytics', analyticsRoutes);
+app.use('/api/blogs', blogRoutes);
 
 // Health check
 app.get('/', (req, res) => res.json({ status: 'Portfolio API running' }));
